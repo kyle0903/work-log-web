@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>工作日誌轉履歷 A 版</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBFBFD}
+a{color:#334155;text-decoration:none}a:hover{text-decoration:underline}
+@property --num{syntax:'<integer>';inherits:true;initial-value:0}
+@keyframes rise{from{opacity:0;translate:0 20px}}@keyframes pop{from{opacity:0;scale:.6}}@keyframes grow{from{transform:scaleX(0)}}@keyframes count{from{--num:0}}
+@keyframes fill{from{color:#D2D2D7}}@keyframes filld{from{color:#424245}}@keyframes zoom{from{opacity:.4;scale:.9}}@keyframes draw{from{background-size:0% 2px}}
+@keyframes tilt{from{transform:perspective(1800px) rotateX(24deg) scale(.86);opacity:.5}}
+.lift{transition:scale .4s cubic-bezier(.2,.7,.2,1),background .3s,color .3s}.lift:hover{scale:1.02;text-decoration:none}.lift:active{scale:.98}
+.in{animation:rise .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+.mark{background:linear-gradient(currentColor,currentColor) no-repeat 0 100%/100% 2px;padding-bottom:2px}
+.count::before{counter-reset:n var(--num);content:counter(n)}
+@supports (animation-timeline: view()){
+.reveal{animation:rise .6s ease-out both;animation-timeline:view();animation-range:entry 0% entry 35%}
+.pop{animation:pop linear both;animation-timeline:view();animation-range:entry calc(var(--i) * 2%) entry calc(40% + var(--i) * 2%)}
+.grow{transform-origin:left;animation:grow linear both;animation-timeline:view();animation-range:entry calc(20% + var(--i) * 8%) cover calc(40% + var(--i) * 4%)}
+.fill{animation:fill linear both;animation-timeline:view();animation-range:cover 25% cover 45%}.filld{animation:filld linear both;animation-timeline:view();animation-range:cover 25% cover 45%}
+.zoom{animation:zoom linear both;animation-timeline:view();animation-range:entry 0% cover 40%}.tilt{transform-origin:50% 0;animation:tilt linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
+.mark{animation:draw linear both;animation-timeline:view();animation-range:entry 60% cover 50%}.count{animation:count linear both;animation-timeline:view();animation-range:entry 30% cover 45%}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@media (max-width: 760px){.h1{font-size:48px!important}.h2{font-size:36px!important}.big{font-size:72px!important}.cols,.bento,.app{grid-template-columns:minmax(0,1fr)!important}.bento>*{grid-column:auto!important}.navlinks,.side{display:none!important}}
+</style>
+</helmet>
+<div style="background: #FBFBFD; color: #1F2D3A; font-family: 'Inter', 'Noto Sans TC', sans-serif; -webkit-font-smoothing: antialiased">
+
+<nav class="in" style="position: sticky; top: 0; z-index: 10; background: rgba(251,251,253,0.72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0,0,0,0.06)">
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 24px">
+<a href="#top" style="color: #1F2D3A; font-weight: 600; font-size: 17px">履歷日誌</a>
+<div class="navlinks" style="display: flex; gap: 32px; font-size: 14px">
+<a href="#features" style="color: #1F2D3A">功能</a>
+<a href="#ai" style="color: #1F2D3A">AI 轉換</a>
+<a href="#export" style="color: #1F2D3A">匯出</a>
+</div>
+<a href="#start" class="lift" style="background: #334155; color: #FFFFFF; font-size: 14px; font-weight: 500; padding: 8px 18px; border-radius: 980px">開始使用</a>
+</div>
+</nav>
+
+<section id="top" style="padding: 140px 24px 140px; background: #FBFBFD">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px">
+<p class="in" style="--d: .1s; margin: 0; font-size: 19px; font-weight: 600; color: #6E6E73">工作日誌 × AI 履歷</p>
+<h1 class="h1 in" style="--d: .2s; margin: 0; font-size: 88px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05">紀錄，即履歷。</h1>
+<p class="in" style="--d: .35s; margin: 0; max-width: 640px; font-size: 18px; line-height: 1.6; color: #6E6E73">每天寫下做了什麼，需要時一鍵整理成 104 能直接使用的履歷。</p>
+<div class="in" style="--d: .5s; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 28px; margin-top: 12px">
+<a href="#start" class="lift" style="background: #334155; color: #FFFFFF; font-size: 17px; font-weight: 500; padding: 14px 28px; border-radius: 980px">開始記錄</a>
+<a href="#ai" style="color: #334155; font-size: 17px; font-weight: 500">看看怎麼運作 ›</a>
+</div>
+<div class="in" style="--d: .65s; margin-top: 80px; width: 100%">
+<div class="tilt" style="background: #FFFFFF; border: 1px solid #E8E8ED; border-radius: 20px; overflow: hidden; text-align: left">
+<div style="height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 18px; border-bottom: 1px solid #F0F0F2">
+<span style="width: 12px; height: 12px; border-radius: 50%; background: #E8E8ED"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #E8E8ED"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #E8E8ED"></span>
+<span style="flex: 1; text-align: center; font-size: 13px; color: #6E6E73; margin-right: 52px">履歷日誌</span>
+</div>
+<div class="app" style="display: grid; grid-template-columns: 200px minmax(0, 1fr)">
+<div class="side" style="background: #F5F5F7; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+<span style="padding: 9px 14px; border-radius: 10px; font-weight: {{n.w}}; background: {{n.bg}}; color: {{n.c}}">{{n.t}}</span>
+</sc-for>
+</div>
+<div class="cols" style="padding: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px">
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px"><span style="font-size: 20px; font-weight: 600">今天做了什麼</span><span style="font-size: 13px; color: #6E6E73">12/9 週三</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div class="in" style="--d: {{r.d2}}; display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-top: 1px solid #F0F0F2; font-size: 15px">
+<span><span style="font-size: 12px; font-weight: 500; background: {{r.bg}}; color: {{r.fg}}; padding: 3px 10px; border-radius: 980px; margin-right: 8px">{{r.p}}</span><b style="font-weight: 600">{{r.t}}</b></span>
+<span style="color: #6E6E73">{{r.d}}</span>
+</div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px"><span style="font-size: 14px; color: #6E6E73">+ 新增一列</span><span style="background: #334155; color: #FFFFFF; font-size: 13px; font-weight: 500; padding: 7px 16px; border-radius: 980px">儲存紀錄</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 20px; font-weight: 600">12 月</span>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; font-size: 12px; color: #6E6E73; text-align: center"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{cal}}" as="c" hint-placeholder-count="35">
+<div style="height: 52px; border-radius: 8px; background: #FBFBFD; padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; font-size: 12px">
+<span style="align-self: flex-start; min-width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 50%; background: {{c.tb}}; color: {{c.tc}}">{{c.n}}</span>
+<span style="height: 5px; border-radius: 980px; background: {{c.bar}}"></span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section style="padding: 140px 24px; background: #FFFFFF">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px">
+<p class="h2 fill" style="margin: 0; font-size: 64px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: #1F2D3A">每天一分鐘。</p>
+<p class="h2 fill" style="margin: 0; font-size: 64px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: #1F2D3A">每月一份成果。</p>
+<p class="h2 fill" style="margin: 0; font-size: 64px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: #1F2D3A">需要時，一份履歷。</p>
+</div>
+</section>
+
+<section id="features" style="padding: 140px 24px; background: #F5F5F7">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px">
+<div class="reveal" style="display: flex; flex-direction: column; gap: 16px">
+<h2 class="h2" style="margin: 0; font-size: 64px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1">一處搞定。</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #6E6E73">待辦、紀錄、報表與履歷各自一頁，資料共用同一份。</p>
+</div>
+<div class="bento" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+
+<div class="lift reveal" style="grid-column: span 2; background: #EAF3EE; border-radius: 20px; padding: 48px; display: flex; flex-direction: column; gap: 12px">
+<span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; margin-bottom: 12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2F6B4F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11M4 12h11M4 18h6"/><path d="M15 18l2.5 2.5L22 16"/></svg></span>
+<h3 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.01em">每日紀錄</h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #6E6E73">一行一件事。專案下拉、主題自動完成，十秒寫完。</p>
+<div style="margin-top: 24px; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<div class="pop" style="--i: 4; background: #FFFFFF; border-radius: 12px; padding: 14px 18px"><b style="font-weight: 600; color: #2F6B4F">預設報表：</b><span style="color: #6E6E73">新增月報版型與匯出排程</span></div>
+<div class="pop" style="--i: 10; background: #FFFFFF; border-radius: 12px; padding: 14px 18px"><b style="font-weight: 600; color: #2F6B4F">Nginx升級：</b><span style="color: #6E6E73">測試機驗證與回滾腳本</span></div>
+</div>
+</div>
+
+<div class="lift reveal" style="background: #FCEFE3; border-radius: 20px; padding: 48px; display: flex; flex-direction: column; gap: 12px">
+<span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; margin-bottom: 12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B4602A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+<h3 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.01em">行事曆</h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #6E6E73">拖曳改期，完成即入帳。</p>
+<div style="margin-top: 24px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="28">
+<div class="pop" style="--i: {{d.i}}; aspect-ratio: 1; border-radius: 6px; background: {{d.bg}}"></div>
+</sc-for>
+</div>
+</div>
+
+<div class="lift reveal" style="background: #ECEBFA; border-radius: 20px; padding: 48px; display: flex; flex-direction: column; gap: 12px">
+<span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; margin-bottom: 12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5A4FCF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.25"/></svg></span>
+<h3 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.01em">技能標籤</h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #6E6E73">AI 建議，你來確認，名稱對齊 104。</p>
+<div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{skills}}" as="s" hint-placeholder-count="8">
+<span class="pop" style="--i: {{s.i}}; font-size: 14px; font-weight: 500; padding: 7px 15px; border-radius: 980px; background: #FFFFFF; color: #5A4FCF">{{s.n}}</span>
+</sc-for>
+</div>
+</div>
+
+<div class="lift reveal" style="grid-column: span 2; background: #E6F1F8; border-radius: 20px; padding: 48px; display: flex; flex-direction: column; gap: 12px">
+<span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; margin-bottom: 12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B6A94" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M8 12h12M4 17h8"/></svg></span>
+<h3 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.01em">主題時間軸</h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #6E6E73">每個主題做了多久，一眼看完。</p>
+<div style="margin-top: 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: grid; grid-template-columns: 120px repeat(8, minmax(0, 1fr)); font-size: 12px; color: #6E6E73"><span></span><span>5月</span><span>6月</span><span>7月</span><span>8月</span><span>9月</span><span>10月</span><span>11月</span><span>12月</span></div>
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 120px repeat(8, minmax(0, 1fr)); align-items: center; font-size: 14px">
+<span style="font-weight: 500">{{b.name}}</span>
+<div class="grow" style="--i: {{b.i}}; grid-column: {{b.col}}; height: 12px; border-radius: 980px; background: {{b.c}}"></div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div class="lift reveal" style="background: #FFFFFF; border-radius: 20px; padding: 48px; display: flex; flex-direction: column; gap: 12px">
+<span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 14px; background: #F5F5F7; display: flex; align-items: center; justify-content: center; margin-bottom: 12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1F2D3A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v14M4 14l4 4 4-4M16 20V6M12 10l4-4 4 4"/></svg></span>
+<h3 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.01em">MD 進出</h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #6E6E73">逐日匯出、原樣匯回，不掉資料。</p>
+<p class="pop" style="--i: 6; margin: 24px 0 0; font-size: 15px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; background: #F5F5F7; border-radius: 12px; padding: 12px 16px">work-log.md</p>
+</div>
+
+<div class="lift reveal" style="background: #F8E9EE; border-radius: 20px; padding: 48px; display: flex; flex-direction: column; gap: 12px">
+<span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; margin-bottom: 12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#A3445F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+<h3 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.01em">客戶遮蔽</h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #6E6E73">客戶名稱先換成泛稱，才交給 AI。</p>
+<p style="margin: 24px 0 0; font-size: 15px; color: #6E6E73">某金控 → <span class="mark" style="color: #A3445F; font-weight: 600">金融業客戶</span></p>
+</div>
+
+<div class="lift reveal" style="background: #1F2D3A; color: #F5F5F7; border-radius: 20px; padding: 48px; display: flex; flex-direction: column; gap: 12px">
+<span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 14px; background: #2C3A48; display: flex; align-items: center; justify-content: center; margin-bottom: 12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0110.5 4h3A1.5 1.5 0 0115 5.5V7M3 13h18"/></svg></span>
+<h3 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.01em">多組職位</h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #A1A1A6">同一份紀錄，依職位各寫一份。</p>
+<div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; font-weight: 500"><span style="padding: 7px 15px; border-radius: 980px; background: #F5F5F7; color: #1F2D3A">後端工程師</span><span style="padding: 7px 15px; border-radius: 980px; border: 1px solid #424245">SRE</span></div>
+</div>
+
+</div>
+</div>
+</section>
+
+<section id="ai" style="padding: 140px 24px; background: #FFFFFF; color: #1F2D3A">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px">
+<div class="reveal" style="display: flex; flex-direction: column; gap: 16px">
+<h2 class="h2" style="margin: 0; font-size: 64px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1">三行變一條。</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #6E6E73">AI 把零散紀錄整理成「動作、成果、數字」的履歷條列，每條都查得到出處。</p>
+</div>
+<div class="cols" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div class="reveal" style="background: #F5F5F7; border-radius: 20px; padding: 48px; display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #6E6E73">原始紀錄</p>
+<sc-for list="{{raw}}" as="x" hint-placeholder-count="3">
+<p class="pop" style="--i: {{x.i}}; transform-origin: left; margin: 0; font-size: 16px; line-height: 1.6"><span style="color: #6E6E73; margin-right: 12px">{{x.d}}</span>{{x.t}}</p>
+</sc-for>
+</div>
+<div class="reveal" style="background: #F5F5F7; border-radius: 20px; padding: 48px; display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #334155; display: flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.75" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>AI 履歷條列</p>
+<p style="margin: 0; font-size: 22px; line-height: 1.6; font-weight: 500">重構排程匯出流程，吞吐量由每秒 28.8 筆提升至約 1,400 筆，匯出時間從約 22 小時<span class="mark">縮短為 30 分鐘</span>，並修正失敗任務重送造成的無限迴圈。</p>
+<p style="margin: 0; font-size: 14px; color: #6E6E73">來源：3 筆紀錄 · 07/22–07/23</p>
+</div>
+</div>
+<div class="cols reveal" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 40px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<p class="big" style="margin: 0; font-size: 128px; font-weight: 700; letter-spacing: -0.03em; line-height: 1"><span class="count" style="--num: 48"></span><span style="font-size: 40px; letter-spacing: 0; margin-left: 8px">倍</span></p>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #6E6E73">匯出吞吐量提升</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<p class="big" style="margin: 0; font-size: 128px; font-weight: 700; letter-spacing: -0.03em; line-height: 1"><span class="count" style="--num: 30"></span><span style="font-size: 40px; letter-spacing: 0; margin-left: 8px">分鐘</span></p>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #6E6E73">原本約需 22 小時</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="export" style="padding: 140px 24px; background: #F5F5F7">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px">
+<div class="reveal" style="display: flex; flex-direction: column; gap: 16px">
+<h2 class="h2" style="margin: 0; font-size: 64px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1">直送 104。</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #6E6E73">輸出 104 掃描友善的 PDF；掃描對不上的欄位，逐欄複製貼上。</p>
+</div>
+<div class="cols" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div class="lift reveal" style="background: #FFFFFF; border-radius: 20px; padding: 48px; display: flex; flex-direction: column; gap: 12px">
+<span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 14px; background: #F8E9EE; display: flex; align-items: center; justify-content: center; margin-bottom: 12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#A3445F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+<h3 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.01em">PDF 匯出</h3>
+<p style="margin: 0 0 12px; font-size: 18px; line-height: 1.6; color: #6E6E73">一欄式版面，段落照 104 欄位排列。</p>
+<sc-for list="{{sections}}" as="s" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid #F0F0F2">
+<span style="font-size: 15px; font-weight: 600">{{s.n}}</span>
+<div class="grow" style="--i: {{s.i}}; height: 8px; width: {{s.w}}; border-radius: 980px; background: {{s.bar}}"></div>
+</div>
+</sc-for>
+</div>
+<div class="lift reveal" style="background: #FFFFFF; border-radius: 20px; padding: 48px; display: flex; flex-direction: column; gap: 12px">
+<span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 14px; background: #EEF0F3; display: flex; align-items: center; justify-content: center; margin-bottom: 12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></span>
+<h3 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.01em">逐欄複製</h3>
+<p style="margin: 0 0 12px; font-size: 18px; line-height: 1.6; color: #6E6E73">每個欄位一個按鈕，點一下試試。</p>
+<sc-for list="{{sections}}" as="s" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #F0F0F2">
+<span style="font-size: 15px; font-weight: 600">{{s.n}}</span>
+<button type="button" class="lift" onClick="{{s.copy}}" style="font: inherit; font-size: 13px; font-weight: 500; min-width: 84px; color: {{s.fg}}; background: {{s.bg}}; border: 0; border-radius: 980px; padding: 6px 16px; cursor: pointer">{{s.label}}</button>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</section>
+
+<section id="start" style="padding: 160px 24px 0; background: #FFFFFF; color: #1F2D3A">
+<div class="reveal" style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; padding-bottom: 160px">
+<h2 class="h1 zoom" style="margin: 0; font-size: 96px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05">今天開始。</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #6E6E73">從第一行紀錄開始，履歷會自己長出來。</p>
+<a href="#top" class="lift" style="margin-top: 12px; background: #334155; color: #FFFFFF; font-size: 17px; font-weight: 500; padding: 14px 28px; border-radius: 980px">使用 Google 登入</a>
+</div>
+<div style="max-width: 1200px; margin: 0 auto; padding: 24px 0; border-top: 1px solid #E8E8ED; font-size: 12px; color: #6E6E73">履歷日誌 · 個人工作紀錄與履歷工具</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6000}}'>
+class Component extends DCLogic {
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const marked = [2, 3, 8, 10, 15, 16, 17, 22, 24];
+    const busy = { 1: '#7FB79A', 2: '#7FB79A', 3: '#F0A877', 4: '#7FB79A', 8: '#ABA3EE', 9: '#7FB79A', 10: '#F0A877', 11: '#8DB5CF', 15: '#ABA3EE', 16: '#7FB79A', 17: '#8DB5CF' };
+    const copied = this.state && this.state.copied;
+    const names = ['基本資料', '學歷', '工作經歷', '專長', '自傳'];
+    const widths = ['55%', '70%', '90%', '60%', '80%'];
+    const tints = ['#CFE3D6', '#F6D3B5', '#D6D2F5', '#C9DFEE', '#EFC9D5'];
+    return {
+      nav: ['今日', '報表', '履歷', '個人資料', '管理'].map((t, i) => ({ t, w: i ? 400 : 600, bg: i ? 'transparent' : '#FFFFFF', c: i ? '#6E6E73' : '#1F2D3A' })),
+      rows: [
+        { p: 'SAFE3', bg: '#EAF3EE', fg: '#2F6B4F', t: '排程匯出', d: '解決匯出太慢問題' },
+        { p: 'SAFE3', bg: '#EAF3EE', fg: '#2F6B4F', t: 'Nginx升級', d: '更新設定並驗證反向代理' },
+        { p: 'FC', bg: '#FCEFE3', fg: '#B4602A', t: 'FC打包', d: '調整安裝包相依套件' },
+        { p: '內部', bg: '#ECEBFA', fg: '#5A4FCF', t: '週會報告', d: '整理本週進度' }
+      ].map((r, i) => ({ ...r, d2: (0.9 + i * 0.12).toFixed(2) + 's' })),
+      cal: Array.from({ length: 35 }, (_, i) => {
+        const n = i + 1 <= 31 ? i + 1 : '';
+        const today = n === 9;
+        return { n, tb: today ? '#1F2D3A' : 'transparent', tc: today ? '#FFFFFF' : (n ? '#1F2D3A' : 'transparent'), bar: busy[n] || 'transparent' };
+      }),
+      days: Array.from({ length: 28 }, (_, i) => ({ i, bg: marked.includes(i) ? '#B4602A' : '#FFFFFF' })),
+      skills: ['Python', 'Django', 'Nginx', 'Elasticsearch', 'Logstash', 'ETL', 'Docker', 'Linux'].map((n, i) => ({ n, i: i * 2 })),
+      bars: [
+        { name: 'Nginx升級', col: '2 / 9', c: '#2B6A94' },
+        { name: 'Azure解析', col: '3 / 6', c: '#8DB5CF' },
+        { name: '預設報表', col: '5 / 9', c: '#2B6A94' },
+        { name: 'SLB部署', col: '7 / 8', c: '#8DB5CF' }
+      ].map((b, i) => ({ ...b, i })),
+      raw: [
+        { d: '07/22', t: '排程匯出bug：理解問題' },
+        { d: '07/23', t: '排程匯出bug：解決匯出太慢問題（ETA ~22 小時 → ~30 分鐘）' },
+        { d: '07/23', t: '排程匯出bug：解決 queue 重發失敗任務沒有清理，造成無限輪迴' }
+      ].map((x, i) => ({ ...x, i: i * 6 })),
+      sections: names.map((n, i) => ({
+        n, i, w: widths[i], bar: tints[i],
+        label: copied === i ? '已複製 ✓' : '複製',
+        fg: copied === i ? '#FFFFFF' : '#334155',
+        bg: copied === i ? '#334155' : '#EEF0F3',
+        copy: () => {
+          this.setState({ copied: i });
+          clearTimeout(this.t);
+          this.t = setTimeout(() => this.setState({ copied: null }), 1600);
+        }
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

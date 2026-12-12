@@ -1,0 +1,13 @@
+.backdrop {
+  position: fixed; inset: 0; z-index: 50; background: rgba(31, 45, 58, .25); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; padding: 24px; animation: fade .2s ease-out;
+}
+.modal {
+  width: 100%; max-width: 460px; max-height: calc(100vh - 48px); overflow-y: auto; background: var(--surface);
+  border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; gap: 16px; animation: pop .25s var(--ease);
+}
+.title { font-size: 20px; font-weight: 700; }
+.text { font-size: 15px; color: var(--text-2); }
+.actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; scale: .96; } }

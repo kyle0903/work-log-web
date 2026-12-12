@@ -1,0 +1,31 @@
+{
+  "name": "work-log-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node --use-system-ca node_modules/next/dist/bin/next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --test --no-warnings \"src/**/*.test.ts\"",
+    "migrate": "node --use-system-ca --env-file=.env.local scripts/migrate-from-electron.mjs",
+    "check:md": "node --use-system-ca --env-file=.env.local --no-warnings scripts/check-md-roundtrip.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "next": "16.5.1",
+    "openai": "^7.71.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "typescript": "^5"
+  }
+}

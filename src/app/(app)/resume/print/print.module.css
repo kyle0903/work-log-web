@@ -1,0 +1,9 @@
+.muted { font-size: 13px; color: var(--text-2); }
+.error { font-size: 14px; color: var(--rose-ink); }
+.wrap { max-width: 820px; margin: 0 auto; }
+.bar { margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+@media print {
+  .bar { display: none; }
+  .wrap { max-width: none; }
+}
