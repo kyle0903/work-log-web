@@ -3,7 +3,7 @@
 把桌面版「下班打卡」（`d:\Kyle\projects\work-log`，Electron）改寫成網頁版，並加上「工作紀錄 → AI 履歷」的轉換功能。
 設計稿：[design/landing.dc.html](design/landing.dc.html)，線上版 https://claude.ai/artifact/5RgEL7caLyx1bz2gX99jgZ
 
-決策日期：2026-12-09。
+決策日期：2026-12-09。2026-12-12 改版：拿掉主題和雜務，改用「結論」（見 §3.1）；新增 AI agent 唯讀匯出（§12）；履歷改成 104 的結構（§5.3、§8）。
 
 ---
 
@@ -33,32 +33,39 @@
 | 資料表 | 欄位 | 說明 |
 |---|---|---|
 | `projects` | id, name, color, sort_order, archived | 專案，例如 SAFE3、FC。名稱可以改，兩個專案可以合併 |
-| `topics` | id, project_id, name | 主題，例如「排程匯出bug」。同一專案內名稱唯一，可以改名、合併 |
-| `skills` | id, name, aliases text[] | 技能字典。`name` 是正式寫法（盡量照 104 技能清單），`aliases` 是別名 |
-| `topic_skills` | topic_id, skill_id, status | 技能掛在主題上。`status`：`suggested`（AI 建議）或 `confirmed`（已確認） |
-| `entries` | id, date, position, project_id, topic_id?, detail, is_chore, chore_overridden | 每天的一行紀錄。`topic_id` 可以是空的（沒有主題的單件事） |
+| `skills` | id, name, aliases text[] | 技能字典。`name` 是正式寫法（盡量照 104 技能清單），`aliases` 是別名。AI 產生履歷時照這裡的寫法寫技能名稱 |
+| `entries` | id, date, position, project_id, detail | 每天的一行紀錄：專案 + 一行文字。以「結論：」開頭的是結論（§3.1） |
 | `tasks` | id, date, project_id, content, done, entry_id? | 行事曆待辦。勾完成時會在當天新增一筆 entry，並記下 `entry_id` |
 | `client_aliases` | id, name, alias, enabled | 客戶名稱 → 泛稱，例如「第一金」→「金融業客戶」。預設 `enabled = true` |
-| `profile` | 一人一列：basic jsonb, educations jsonb, past_jobs jsonb, certificates jsonb, languages jsonb, autobiography_settings jsonb | 個人資料頁的內容 |
+| `profile` | 一人一列：basic, current_job, educations, past_jobs, certificates, languages, job_preferences, side_projects, autobiography_settings（都是 jsonb） | 個人資料頁的內容，欄位照 104 履歷（§5.4） |
 | `target_roles` | id, name, focus, tone, length | 目標職位，可以有多組，例如「後端工程師」「SRE」 |
-| `resume_versions` | id, target_role_id, created_at, source_topic_ids uuid[], content jsonb, note | 每次 AI 產生的結果都存成一版，可以編輯 |
+| `resume_versions` | id, target_role_id, created_at, source_topic_ids uuid[], content jsonb, note | 每次 AI 產生的結果都存成一版，可以編輯。`source_topic_ids` 存的是**這版用到的結論 entry id**，欄位名稱是舊的 |
 
 `resume_versions.content` 的結構：
 
 ```json
 {
-  "work": [
-    { "project": "SAFE3", "bullets": [ { "text": "…", "source_entry_ids": ["…"] } ] }
-  ],
-  "skills": [ { "category": "後端開發", "items": ["Python", "Django"] } ],
-  "autobiography": "…",
+  "summary": "擁有 3 年 Python 後端開發經驗，擅長…",
+  "highlights": ["重構排程匯出流程，吞吐量提升約 48 倍…"],
+  "work": [ { "title": "匯出效能優化", "text": "…", "source_entry_ids": ["…"] } ],
+  "tags": ["Python", "Django", "Kafka"],
+  "skills": [ { "category": "後端開發", "items": ["Python（Django、FastAPI）：RESTful API 設計"] } ],
+  "autobiography": "【關於我】…",
   "language": "zh-TW"
 }
 ```
 
-**流程雜務**：`is_chore` 新增時自動判斷，規則沿用舊版（符合任一條就算雜務）：
-`/\bMR\b/i`、`/merge/i`、`/jira\s*單/i`、`/^(?!開發)(寫|開|填寫|關掉|完成).*單$/`。
-使用者手動改過就設 `chore_overridden = true`，之後不再自動判斷。雜務不會進履歷。
+`work` 依能力面向分點（不是依專案），每點的 `source_entry_ids` 指回結論 entry。
+
+### 3.1 結論
+
+一筆紀錄就是「專案 + 一行文字」，沒有主題、沒有雜務判斷。
+
+- 一件事告一段落時，寫一行以「結論：」開頭的紀錄（半形冒號也算），內容是做了什麼、怎麼做、成果是什麼。
+- **履歷 AI 只讀結論**，其他紀錄不會送出。
+- 判斷與加減前綴集中在 `src/lib/entry-text.ts`（`isConclusion`、`conclusionText`、`toggleConclusion`）。
+
+**舊資料（2026-12-12 已轉換）**：舊紀錄的主題名稱併進文字，變成「主題：細節」；另依紀錄補寫了 28 筆結論。`entries.topic_id`、`is_chore`、`chore_overridden` 和 `topics`、`topic_skills` 兩張表目前還在但已經不讀，確認程式正常後執行 `supabase/migrations/0005_drop_topics.sql` 刪除（不可逆）。
 
 ## 4. 資料遷移（一次性）
 
@@ -73,7 +80,8 @@
 - **不搬** `estimates.json`（推算工時）。
 - 專案清單從紀錄裡出現過的專案建立：IT維運、其他、專案管理、Grok解析、SAFE3、Scrapy爬蟲、SLB、FC、雲端。顏色從 §9 的色塊依序分配。
 - 腳本可以重跑：先清掉該使用者的資料，再整批寫入。
-- 搬完再請 AI 幫每個主題建議技能標籤（status = `suggested`），使用者在「管理」頁確認。
+
+當時的遷移有拆主題和判斷雜務，2026-12-12 改版後主題已併回文字（§3.1）。
 
 ## 5. 頁面
 
@@ -82,56 +90,61 @@
 ### 5.1 今日
 完整保留舊版功能：
 - **今日待辦**：列出今天的 tasks，可以勾完成；勾了就在「今天做了什麼」新增一列
-- **今天做了什麼**：一列一筆，欄位是專案（下拉）、主題（依專案自動完成）、細節；可以新增、刪除、排序；沒有工時欄位
+- **今天做了什麼**：一列一筆，欄位是專案（下拉）和一行內容；可以新增、刪除、排序；沒有工時欄位。每列有「結論」按鈕，切換「結論：」前綴（§3.1）
 - **行事曆**：月曆顯示 tasks，按專案上色；拖曳改日期、按住 Ctrl 拖曳是複製；點日期新增 task，點 task 編輯
 - **歷史紀錄**：側欄列出過去每天，點了切換日期
 - **未儲存提醒**：有未儲存的內容時切換日期，跳出確認視窗（儲存後切換、直接切換、取消）
 
 ### 5.2 報表
-- **單月清單**：選月份 → 依專案分組，同主題合併成可以展開的一項，顯示天數、件數、日期範圍
-- **月份 × 專案**：表格顯示每月每專案的天數、件數（沒有工時）
-- **技能分布**：每個技能出現的天數，以及隨月份的變化
-- **主題時間軸**：每個主題從第一天到最後一天的橫條（跟 landing page 上的一樣）
+- **單月清單**：選月份 → 依專案分組，列出當月紀錄
+- **月份 × 專案**：表格顯示每月每專案的天數或件數（沒有工時）
+- **專案時間軸**：每個專案從第一天到最後一天的橫條
 
 ### 5.3 履歷
 1. 選目標職位
-2. 看到截至目前為止每個月的專案、主題、事項（跟報表的單月清單同一個元件），勾選要用的主題（可以全選）
-3. 按「產生」→ 送 AI（見 §6）→ 顯示結果
-4. 每一條條列都能點開，看到它是從哪幾筆 entries 來的
+2. 選結論：列出所有結論，依專案分組，可以搜尋、勾選（可以全選）
+3. 選語言（繁中／英文），按「產生」→ 送 AI（見 §6）→ 顯示結果
+4. 工作內容的每一點都能點開，看到它是從哪幾筆結論來的
 5. 可以直接編輯，存成新的一版；可以切換、比較過去的版本
 6. 匯出：
-   - **104 PDF**：專用的列印頁（一欄式，段落標題照 104：基本資料、學歷、工作經歷、專長、自傳），按鈕呼叫 `window.print()`，由使用者另存成 PDF，再上傳到 104 的「AI 掃描履歷」
+   - **104 PDF**：專用的列印頁 `/resume/print?v=<版本 id>`（一欄式，段落照 104，見 §8），按鈕呼叫 `window.print()`，由使用者另存成 PDF，再上傳到 104 的「AI 掃描履歷」
    - **逐欄複製**：依 104 欄位分塊，每塊一個複製按鈕
    - **履歷 MD**：只能匯出
 
 ### 5.4 個人資料
-- 基本資料：姓名、email、電話、求職狀態
+欄位照 104 履歷，列印頁才能一對一對上。
+- 基本資料：姓名、英文名、email、電話、地址、聯絡時間、求職狀態、性別、年齡、兵役、駕照、交通工具
+- 求職條件：工作性質、班別、可上班日、希望待遇、地點、遠端、希望職稱、職類、希望的工作內容；另有 104 沒有、只給 agent 比對職缺用的團隊類型、公司類型、不考慮的條件（§12 `/preferences`）
+- 目前的工作：公司、職稱、產業、職類、地點、公司簡介、到職日（結論會寫成這份工作的工作內容）
+- 過去的工作經歷：多筆（同上，加期間、工作內容、技能標籤），工作紀錄不涵蓋的工作在這裡手動填
 - 學歷：多筆（學校、科系、學位、期間）
-- 過去的工作經歷：多筆（公司、職稱、期間、工作內容），工作紀錄不涵蓋的工作在這裡手動填
-- 目前的工作：公司、職稱、到職日（工作紀錄會寫進這一筆的工作內容）
-- 證照、語言能力
+- 證照、語文能力（聽說讀寫）
+- 專案成就：Side Project 或工作以外的作品（名稱、期間、網址、說明）
 - 目標職位：多組（名稱、想強調的重點、語氣、自傳字數）
 - 自傳設定：語氣（穩重／活潑）、字數（預設 800）、想強調的重點
 
 ### 5.5 管理
 - 專案：新增、改名、改顏色、排序、封存、合併
-- 主題：改名、合併、搬到別的專案
-- 技能字典：正式名稱、別名；確認或拒絕 AI 建議的標籤
+- 技能字典：正式名稱、別名
 - 客戶泛稱對照表
 - 資料 MD 匯入／匯出（§7）
+- 登入帳號：連結的 Google 帳號
 
 ## 6. AI
 
 - 所有呼叫都走伺服器端的 Route Handler，瀏覽器拿不到金鑰。
-- **送出前先替換客戶名稱**：依 `client_aliases`（enabled）把 entries 裡的客戶名稱換成泛稱，所以 AI 廠商看不到客戶的真實名稱。
-- **產生履歷**：輸入 = 目標職位 + 勾選主題底下的 entries（不含雜務，每筆附 id）+ 個人資料。輸出結構化 JSON（§3 的 `content`），每條條列必須附 `source_entry_ids`。
-  - 寫法：「動詞 + 做了什麼 + 量化成果」，有數字優先用數字（例如紀錄裡的「ETA ~22 小時 → ~30 分鐘」）
-  - 不能寫原始紀錄裡沒有的成果或數字
-  - 只挑最有價值的事：整份 5–8 點、每個專案最多 3 點，每點一句（中文 45 字內）；例行工作（測試、打包、文件、通知）不寫；排序和取捨依目標職位（2026-12-10 改，原本是每專案 3–5 點，太冗長）
-  - 專長分 2–4 類（例如後端開發、系統與部署）
+- **送出前先替換客戶名稱**：依 `client_aliases`（enabled）把 entries 裡的客戶名稱換成泛稱，所以 AI 廠商看不到客戶的真實名稱。姓名和聯絡資料不送。
+- **產生履歷**（`POST /api/resume`，body：`roleId`、`entryIds`、`language`）：一次呼叫產生 §3 的整份 `content`，輸出用 JSON schema 限定格式。
+  - 輸入：目標職位 + 勾選的結論（去掉「結論：」前綴，依專案分組，id 換成短的 `e1`、`e2`）+ 個人資料（工作經歷、學歷、證照、語文、專案成就、希望職稱）+ 技能字典。勾選裡不是結論的紀錄會被濾掉
+  - 共同規則：不能寫輸入裡沒有的成果、數字或技術；有數字優先用數字；例行工作（測試、打包、文件、通知、開會）不寫；取捨和排序依目標職位
+  - `summary`：一句話，60 字內；年資只算工作經歷期間
+  - `highlights`：2–4 點實務亮點，每點要有明確成果，40 字內，不夠就少寫，不湊數
+  - `work`：依能力面向分 3–5 點，標題 4–8 字，內容 80 字內，可以合併不同專案；每點至少附一個來源結論，沒有有效來源的點會被丟掉
+  - `tags`：4–6 個現職技術，第一個是主要程式語言
+  - `skills`：2–4 類，每行「技能（細項）：用途」
+  - `autobiography`：依目標職位（沒選就用自傳設定）的語氣和字數，用【關於我】【現職】【前一份工作】【求學期間】【未來方向】分段，沒資料的段落略過
   - 預設繁體中文，可以切換成英文
-- **產生自傳**：依自傳設定和個人資料，預設 800 字，用 104 的格式
-- **建議技能標籤**：輸入主題名稱和底下的 entries，輸出技能名稱，先對照技能字典的正式名稱和別名，對不到的標成新技能等使用者確認
+- 指示全文在 `src/lib/ai.ts` 的 `resumeInstructions`，以程式碼為準。
 
 ## 7. 資料 MD 格式（可以雙向）
 
@@ -142,7 +155,7 @@
 
 ## 2026-12-08
 1. [專案管理] 週會報告：整理會議記錄
-2. [SAFE3] 開 MR  <!-- chore -->
+2. [SAFE3] 結論：匯出速度提升 48 倍
 
 ### 待辦
 - [x] [專案管理] 週會報告：整理會議記錄
@@ -150,7 +163,7 @@
 ```
 
 - 日期依序排列。`### 待辦` 是當天的 tasks。
-- 雜務的判斷結果被手動改過時，用 `<!-- chore -->` 或 `<!-- not-chore -->` 註記。
+- 結論就是一般紀錄，文字以「結論：」開頭。舊版匯出的 `<!-- chore -->`、`<!-- not-chore -->` 註記，匯入時會忽略。
 - 匯入時同一天的資料直接覆蓋；匯入前顯示預覽（會新增、覆蓋幾天）。
 - 匯入格式容錯：行尾的 `(Nh)` 會被忽略，所以舊格式的紀錄也能直接匯入。
 
@@ -159,6 +172,16 @@
 104 不接受結構化檔案匯入，唯一的匯入方式是上傳 PDF，由「AI 掃描履歷」辨識欄位。長篇自傳不容易被辨識，所以：
 - PDF 一欄式，段落標題用 104 的欄位名稱，工作內容一律條列
 - 掃描沒對好的欄位，用「逐欄複製」手動貼
+
+列印頁（`src/components/ResumePaper.tsx`）的段落順序：
+
+1. 個人資料（姓名、聯絡方式、一句話簡介、實務亮點）
+2. 求職條件
+3. 工作經驗：現職（工作內容 = `work`，下方是 `tags`）、過去的工作；標題旁顯示總年資
+4. 專長（`skills`）
+5. 專案成就（有填才顯示）
+6. 自傳
+7. 學歷、語文能力、資格認證（有填才顯示）
 
 ## 9. 設計規範
 
@@ -226,10 +249,34 @@
 7. 個人資料頁
 8. 履歷頁（AI、版本、PDF、逐欄複製）
 9. Landing page（未登入時看到的首頁）、部署到 Vercel
+10. AI agent 唯讀匯出（§12）→ 驗證：token 正確回資料、錯誤 307 到 /login
+11. 改成結論模型（§3.1）→ 驗證：資料 MD 匯出再匯入不變；確認後執行 0005 migration
 
 ## 11. 需要使用者準備的東西
 
 - Supabase 專案（取得 URL、anon key、service role key）
 - Google Cloud 的 OAuth 用戶端（設定在 Supabase Auth）
 - OpenAI API 金鑰，以及要用的模型名稱
-- Vercel 帳號（部署時再用）
+- Vercel 帳號（部署時再用）。部署時：
+  - 設定 `.env.example` 裡的所有環境變數；`SUPABASE_SERVICE_ROLE_KEY` 只放伺服器端，正式環境另外產生一組 `EXPORT_TOKEN`
+  - 把正式網址加到 Supabase 的 URL Configuration 和 Google OAuth 的重新導向網址
+  - Deployment Protection 不能擋正式網域，否則 agent 讀不到匯出網址
+
+## 12. AI agent 唯讀匯出
+
+給雲端 AI agent（例如排程任務）讀資料用，不用登入，網址裡的 token 就是密碼。網址、參數和範例見 [README](README.md)「AI agent 怎麼讀取資料」。
+
+| 路徑 | 內容 |
+|---|---|
+| `GET /api/export/<token>` | 未完成待辦（過期最多 50 筆、今天、未來 7 天）和工作紀錄。`since`、`until` 篩日期（預設最近 30 天，最多 366 天）；`format=json`（預設）或 `md` |
+| `GET /api/export/<token>/resume` | 最新一版履歷，Markdown，不含電話、地址、email |
+| `GET /api/export/<token>/preferences` | 求職條件和目標職位，Markdown，沒填的欄位寫「（未填）」 |
+
+- **讀誰的資料**：用 service role（`src/lib/supabase/admin.ts`）讀，以 `EXPORT_USER_ID` 篩選。
+- **token**：`EXPORT_TOKEN`，至少 32 字元，沒設或太短就停用；用 hash 後的定長比較，避免時間差洩漏。`src/proxy.ts` 只放行 token 正確的請求。
+- **token 錯誤**：跟任何不存在的網址一樣處理（沒登入就 307 到 /login），看不出端點存在。
+- **「今天」**：台灣時間（Asia/Taipei），不管伺服器在哪個時區。
+- **遮蔽**：客戶名稱依 `client_aliases` 換成泛稱，私有網段或含三位數段的 IPv4 換成「某 IP」，版本號（例如 5.3.0.2）不換。
+- 回應帶 `Cache-Control: no-store`、`X-Robots-Tag: noindex`。
+- 邏輯在 `src/lib/export.ts`（不 import Next 或 Supabase，可以直接用 `npm test` 測），route 只負責讀資料庫。
+- **之後再做（phase 2）**：紀錄加上狀態、阻礙、成果、技能、是否機密等欄位。需要改 schema，動工前先確認。
