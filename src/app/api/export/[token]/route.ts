@@ -1,5 +1,6 @@
 // GET /api/export/[token] — read-only work data for an AI agent (README「AI
-// agent 怎麼讀取資料」). A wrong token gets the same 404 as a missing page.
+// agent 怎麼讀取資料」). src/proxy.ts only lets a matching token through; the
+// check here is a second line of defence.
 import { notFound } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { createAdminClient, exportUserId } from "@/lib/supabase/admin";
